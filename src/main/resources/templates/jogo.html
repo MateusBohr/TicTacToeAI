@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Tic-Tac-Toe AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-blue: #38bdf8;
+            --accent-purple: #a855f7;
+            --accent-red: #f43f5e;
+            --board-line: #334155;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Cards Container */
+        .container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        /* Formulário de Início */
+        .start-form input {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--board-line);
+            background: #0f172a;
+            color: white;
+            margin: 5px 0;
+            width: 90%;
+        }
+
+        /* Botões Gerais */
+        button {
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        /* Tabuleiro */
+        table {
+            margin: 1.5rem auto;
+            border-collapse: separate;
+            border-spacing: 8px; /* Espaço entre células */
+        }
+
+        td {
+            padding: 0;
+            border: none;
+        }
+
+        button.cell, .static-cell {
+            width: 90px;
+            height: 90px;
+            font-size: 42px;
+            background: #334155; /* Cor da célula vazia */
+            border: none;
+            border-radius: 12px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        button.cell:hover {
+            background: #475569;
+        }
+
+        /* Cores para X e O */
+        .cell[text="X"], .static-cell:contains("X") { color: var(--accent-blue); } /* Precisa de JS ou CSS específico, faremos via style inline se precisar, mas o texto já ajuda */
+
+        /* Área de Dica da IA */
+        .ai-hint-box {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid var(--accent-purple);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--board-line);
+            color: #94a3b8;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-ai {
+            background: #334155;
+            color: var(--accent-purple);
+            border: 1px solid var(--accent-purple);
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        .btn-ai:hover {
+            background: var(--accent-purple);
+            color: white;
+        }
+
+        a { color: var(--accent-blue); text-decoration: none; font-size: 0.9rem; margin-top: 1rem; display: block; }
+        a:hover { text-decoration: underline; }
+
+        /* Utilitários de Texto */
+        .status-text { font-size: 1.1rem; margin-bottom: 0.5rem; font-weight: 600; }
+        .winner-text { color: var(--accent-blue); font-size: 1.4rem; animation: pulse 1s infinite; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<h1><i class="fa-solid fa-robot"></i> Jogo da Velha AI</h1>
+
+<div class="container">
+
+    <form method="get" th:action="@{/jogo}" th:if="${player1 == null}" class="start-form">
+        <h3 style="margin-top:0;">Nova Partida</h3>
+        <div style="text-align: left; margin-bottom: 5px;">Jogador 1 (O):</div>
+        <input name="p1" placeholder="Digite o nome..." required/>
+
+        <div style="text-align: left; margin-bottom: 5px; margin-top:10px;">Jogador 2 (X):</div>
+        <input name="p2" placeholder="Digite o nome..." required/>
+
+        <button type="submit" class="btn-primary">Iniciar Jogo <i class="fa-solid fa-play"></i></button>
+    </form>
+
+    <div th:if="${player1 != null}">
+
+        <div style="display:flex; justify-content:space-between; margin-bottom: 1rem; font-size: 0.9rem; color: #94a3b8;">
+            <span><i class="fa-regular fa-circle"></i> <span th:text="${player1}"></span></span>
+            <span><span th:text="${player2}"></span> <i class="fa-solid fa-x"></i></span>
+        </div>
+
+        <div class="info">
+            <div th:if="${vencedor == null}" class="status-text">
+                Vez de: <span th:text="${jogador}" style="color: white;"></span>
+            </div>
+            <div th:if="${vencedor != null}" class="winner-text">
+                <i class="fa-solid fa-trophy"></i> <span th:text="${vencedor}"></span>
+            </div>
+        </div>
+
+        <table>
+            <tr th:each="i : ${#numbers.sequence(0,2)}">
+                <td th:each="j : ${#numbers.sequence(0,2)}">
+                    <div th:if="${partidaAtiva}">
+                        <form method="post" th:action="@{/jogo/jogada}">
+                            <input type="hidden" name="linha" th:value="${i}"/>
+                            <input type="hidden" name="coluna" th:value="${j}"/>
+                            <button class="cell" type="submit"
+                                    th:text="${tabuleiro[i][j]}"
+                                    th:style="${tabuleiro[i][j] == 'X' ? 'color: #38bdf8' : (tabuleiro[i][j] == 'O' ? 'color: #f43f5e' : '')}">
+                            </button>
+                        </form>
+                    </div>
+                    <div th:if="${!partidaAtiva}" class="static-cell"
+                         th:style="${tabuleiro[i][j] == 'X' ? 'color: #38bdf8' : (tabuleiro[i][j] == 'O' ? 'color: #f43f5e' : '')}">
+                        <span th:text="${tabuleiro[i][j]}"></span>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div th:if="${dica}" class="ai-hint-box">
+            <i class="fa-solid fa-brain"></i> <b>Gemini diz:</b> <span th:text="${dica}"></span>
+        </div>
+
+        <div class="actions">
+            <form method="post" th:action="@{/jogo/reiniciar}">
+                <button type="submit" class="btn-secondary"><i class="fa-solid fa-rotate-right"></i> Reiniciar</button>
+            </form>
+
+            <form method="post" th:action="@{/jogo/dica}">
+                <button type="submit" class="btn-ai"><i class="fa-solid fa-wand-magic-sparkles"></i> Dica IA</button>
+            </form>
+        </div>
+    </div>
+
+    <a th:href="@{/ranking}"><i class="fa-solid fa-list-ol"></i> Ver Ranking Global</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Ranking Global</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-blue: #38bdf8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        h1 {
+            background: linear-gradient(to right, #38bdf8, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 600px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        th {
+            background-color: #334155;
+            color: var(--accent-blue);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+            color: #cbd5e1;
+        }
+
+        /* Efeito zebrado sutil */
+        tr:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        tr:hover {
+            background-color: rgba(56, 189, 248, 0.05);
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 2rem;
+            color: var(--accent-blue);
+            text-decoration: none;
+            border: 1px solid var(--accent-blue);
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        a:hover {
+            background: var(--accent-blue);
+            color: var(--bg-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align: center;"><i class="fa-solid fa-medal"></i> Ranking de Jogadores</h1>
+
+    <table>
+        <thead>
+        <tr>
+            <th><i class="fa-solid fa-user"></i> Nome</th>
+            <th><i class="fa-solid fa-trophy"></i> Vitórias</th>
+            <th><i class="fa-solid fa-handshake"></i> Empates</th>
+            <th><i class="fa-solid fa-skull"></i> Derrotas</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${players}">
+            <td th:text="${p.nome}" style="font-weight:bold; color: white;"></td>
+            <td th:text="${p.vitorias}" style="color: #4ade80;"></td> <td th:text="${p.empates}" style="color: #fbbf24;"></td> <td th:text="${p.derrotas}" style="color: #f43f5e;"></td> </tr>
+        <tr th:if="${#lists.isEmpty(players)}">
+            <td colspan="4" style="text-align: center; padding: 20px;">Nenhum jogador registrado ainda.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div style="text-align: center;">
+        <a th:href="@{/jogo}"><i class="fa-solid fa-arrow-left"></i> Voltar ao jogo</a>
+    </div>
+</div>
+
+</body>
+</html>
